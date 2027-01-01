@@ -5,21 +5,8 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  test:
-    name: Test
-    if: >-
-      startsWith(github.event.head_commit.message, 'release:') ||
-      startsWith(github.event.head_commit.message, 'release(major):') ||
-      startsWith(github.event.head_commit.message, 'release(minor):') ||
-      startsWith(github.event.head_commit.message, 'release(patch):')
-    uses: ./.github/workflows/test.yml
-
   release:
-    name: Release
-    needs: test
-    permissions:
-      contents: write
     uses: thechelsuk/workflows/.github/workflows/release.yml@main
