@@ -42,10 +42,10 @@ Push a commit to `main` whose subject starts with one of these. If you push seve
 
 | Subject | From 1.0.1 to | For |
 |---|---|---|
-| `release(patch): …` | 1.0.2 | Fixes |
-| `release(minor): …` | 1.1.0 | New features |
-| `release(major): …` | 2.0.0 | Changes that break apps using the package |
+| `release(patch): …` | `v1.0.2` | Fixes |
+| `release(minor): …` | `v1.1.0` | New features |
+| `release(major): …` | `v2.0.0` | Changes that break apps using the package |
 
 GitHub runs the tests, and if they pass it creates the tag and the release, with notes made from the commit subjects since the last release. Other commits never release. If the tests fail, nothing is released.
 
-Tags are plain versions with no `v`, because the apps pin the exact version. Each app stays on its version until you change it there.
+Tags start with a `v`, apart from 1.0.0 and 1.0.1. In an app, pin the version without it, such as 1.0.2: Xcode ignores the `v`. Each app stays on its version until you change it there.
