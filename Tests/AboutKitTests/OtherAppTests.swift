@@ -5,21 +5,40 @@ import Testing
 
 @Suite("The list of other apps")
 struct OtherAppTests {
-    @Test func listsEveryAppElsewhere() {
-        #expect(OtherApp.list(for: "TheChelsUK.OPMLMan") == OtherApp.all)
-        #expect(OtherApp.list(for: nil) == OtherApp.all)
+    @Test func showsTheTwoTheAppNames() {
+        #expect(OtherApp.shown([.hiyd, .tomoz], in: "TheChelsUK.Dasher") == [.hiyd, .tomoz])
+        #expect(OtherApp.shown([.tomoz, .hiyd], in: "TheChelsUK.Dasher") == [.tomoz, .hiyd])
+    }
+
+    @Test func showsOpiumlAndShortKeysWhenNoneAreNamed() {
+        #expect(OtherApp.shown([], in: "TheChelsUK.Dasher") == [.opiuml, .shortKeys])
+        #expect(OtherApp.shown([], in: nil) == [.opiuml, .shortKeys])
+    }
+
+    @Test func oneNamedAppIsToppedUp() {
+        #expect(OtherApp.shown([.hiyd], in: "TheChelsUK.Dasher") == [.hiyd, .opiuml])
+        #expect(OtherApp.shown([.opiuml], in: "TheChelsUK.Dasher") == [.opiuml, .shortKeys])
+    }
+
+    @Test func extraAndRepeatedNamesAreDropped() {
+        #expect(OtherApp.shown([.hiyd, .tomoz, .engMan], in: nil) == [.hiyd, .tomoz])
+        #expect(OtherApp.shown([.hiyd, .hiyd], in: nil) == [.hiyd, .opiuml])
     }
 
     @Test(arguments: OtherApp.all)
-    func anAppLeavesItselfOut(app: OtherApp) {
-        let list = OtherApp.list(for: app.id)
-        #expect(!list.contains(app))
-        #expect(list.count == OtherApp.all.count - 1)
-        #expect(OtherApp.list(for: app.id.uppercased()) == list)
+    func alwaysTwoAndNeverTheAppItself(app: OtherApp) {
+        for picks in [[], [app], [app, .opiuml], [.opiuml, .shortKeys]] {
+            for id in [app.id, app.id.uppercased()] {
+                let shown = OtherApp.shown(picks, in: id)
+                #expect(shown.count == 2)
+                #expect(Set(shown.map(\.id)).count == 2)
+                #expect(!shown.contains(app))
+            }
+        }
     }
 
     @Test func aSimilarIdentifierIsNotTheApp() {
-        #expect(OtherApp.list(for: "TheChelsUK.ShortKeysTests") == OtherApp.all)
+        #expect(OtherApp.shown([.shortKeys, .hiyd], in: "TheChelsUK.ShortKeysTests") == [.shortKeys, .hiyd])
     }
 
     @Test func everyAppIsListedOnce() {
@@ -52,6 +71,15 @@ struct OtherAppTests {
         #else
         #expect(Bundle.module.image(forResource: "NoSuchIcon") == nil)
         #endif
+    }
+
+    @Test func listsEveryLiveAppInAlphabeticalOrder() {
+        #expect(OtherApp.all.map(\.name) == [
+            "EngMan: EM Coaching Cards", "Hiyd: Markdown Posts to GitHub", "Lansdown Foundry: Make Fonts",
+            "Mltply: Math Quiz for Kids", "Nuchronic: Energy & Symptoms", "OPMLMan: Feeds Manager",
+            "Opiuml: Podcast Player", "ShortKeys: Text Expansion", "thechelsuk - Sticker Pack",
+            "Tomoz: Tomorrow's Schedule", "Unsettled: Impossible Escape",
+        ])
     }
 
     @Test func allAppsPage() {

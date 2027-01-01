@@ -9,8 +9,8 @@ struct AboutViewTests {
     private let links = [AboutLink("Website", symbol: "globe", url: URL(string: "https://opmlman.thechels.uk")!),
                          AboutLink("Privacy Policy", symbol: "hand.raised", url: URL(string: "https://privacy.thechels.uk/")!)]
 
-    private func height(_ view: some View) throws -> Int {
-        let renderer = ImageRenderer(content: view.frame(width: 320))
+    private func height(_ view: some View, width: CGFloat = 320) throws -> Int {
+        let renderer = ImageRenderer(content: view.frame(width: width))
         return try #require(renderer.cgImage).height
     }
 
@@ -26,14 +26,18 @@ struct AboutViewTests {
         #expect(two > one)
     }
 
-    @Test func drawsARowPerOtherApp() throws {
-        let all = try height(VStack { OtherAppsSection(appID: nil) })
-        let fewer = try height(VStack { OtherAppsSection(appID: OtherApp.all[0].id) })
-        #expect(all > fewer)
+    @Test func drawsTwoOtherApps() throws {
+        let named = try height(VStack { OtherAppsSection(.hiyd, .tomoz) }, width: 600)
+        let unnamed = try height(VStack { OtherAppsSection() }, width: 600)
+        let three = try height(VStack { OtherAppsSection(.hiyd, .tomoz, .engMan) }, width: 600)
+        #expect(named == unnamed)
+        #expect(named == three)
     }
 
-    @Test func drawsNothingWhenThereAreNoOtherApps() throws {
-        #expect(ImageRenderer(content: VStack { OtherAppsSection(apps: []) }).cgImage == nil)
+    @Test(arguments: OtherApp.all)
+    func aLongNameIsNeverCutShort(app: OtherApp) throws {
+        let wide = try height(VStack { OtherAppsSection(app) }, width: 600)
+        #expect(try height(VStack { OtherAppsSection(app) }, width: 200) > wide)
     }
 
     @Test func theFootersHeartTakesTheTint() throws {

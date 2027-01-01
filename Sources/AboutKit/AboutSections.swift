@@ -40,30 +40,26 @@ public struct AboutSection: View {
 public struct OtherAppsSection: View {
     private let apps: [OtherApp]
 
-    public init(appID: String? = Bundle.main.bundleIdentifier) { self.init(apps: OtherApp.list(for: appID)) }
-
-    init(apps: [OtherApp]) { self.apps = apps }
+    public init(_ picks: OtherApp...) { apps = OtherApp.shown(picks, in: Bundle.main.bundleIdentifier) }
 
     public var body: some View {
-        if !apps.isEmpty {
-            Section {
-                ForEach(apps) { app in
-                    Link(destination: app.url) {
-                        HStack(spacing: 12) {
-                            AppIcon(name: app.icon)
-                            Text(verbatim: app.name).foregroundStyle(Color.primary)
-                            Spacer()
-                            LeavesAppSymbol()
-                        }
+        Section {
+            ForEach(apps) { app in
+                Link(destination: app.url) {
+                    HStack(spacing: 12) {
+                        AppIcon(name: app.icon)
+                        Text(verbatim: app.name).foregroundStyle(Color.primary)
+                        Spacer()
+                        LeavesAppSymbol()
                     }
                 }
-            } header: {
-                Text(verbatim: "More from thechelsuk")
-            } footer: {
-                Link(destination: OtherApp.allApps) { Text(verbatim: "Other Apps") }
-                    .font(.footnote)
-                    .frame(maxWidth: .infinity)
             }
+        } header: {
+            Text(verbatim: "More from thechelsuk")
+        } footer: {
+            Link(destination: OtherApp.allApps) { Text(verbatim: "Other Apps") }
+                .font(.footnote)
+                .frame(maxWidth: .infinity)
         }
     }
 }
