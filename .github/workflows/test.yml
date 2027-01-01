@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Run the tests
-        run: swift test
+        run: xcodebuild test -scheme swift-about -destination "platform=macOS"
 
   ios:
     name: iOS simulator
