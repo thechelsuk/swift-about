@@ -24,7 +24,7 @@ Form {
 
 1. Add its icon to `Sources/AboutKit/Icons.xcassets`, 180 pixels square.
 2. Add it to `OtherApp`, with its bundle identifier, name and App Store page, and to `OtherApp.all`.
-3. Run the tests, then release a new version.
+3. Run the tests, then [release a new version](#release).
 
 An app can show it once it's updated to that version and released.
 
@@ -33,3 +33,19 @@ An app can show it once it's updated to that version and released.
 ```sh
 swift test
 ```
+
+GitHub runs the same tests on macOS and on an iOS simulator for every push to `main` and every pull request.
+
+## Release
+
+Push a commit to `main` whose subject starts with one of these. If you push several commits together, it must be the last one.
+
+| Subject | From 1.0.1 to | For |
+|---|---|---|
+| `release(patch): …` | 1.0.2 | Fixes |
+| `release(minor): …` | 1.1.0 | New features |
+| `release(major): …` | 2.0.0 | Changes that break apps using the package |
+
+GitHub runs the tests, and if they pass it creates the tag and the release, with notes made from the commit subjects since the last release. Other commits never release. If the tests fail, nothing is released.
+
+Tags are plain versions with no `v`, because the apps pin the exact version. Each app stays on its version until you change it there.
